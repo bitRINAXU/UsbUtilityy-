@@ -1,0 +1,137 @@
+﻿<Window x:Class="UsbUtility.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="USB Utility"
+        Width="980" Height="620"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        AllowDrop="True"
+        DragOver="Window_DragOver"
+        Drop="Window_Drop">
+
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Orientation="Horizontal" Grid.Row="0" Margin="0,0,0,10">
+            <TextBlock Text="Флешка:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <ComboBox x:Name="DrivesCombo" Width="280" SelectionChanged="DrivesCombo_SelectionChanged"/>
+            <Button Content="Обновить" Width="120" Margin="10,0,0,0" Click="Refresh_Click"/>
+            <Button Content="Открыть в проводнике" Width="190" Margin="10,0,0,0" Click="OpenExplorer_Click"/>
+        </StackPanel>
+
+        <Grid Grid.Row="1" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2.2*"/>
+                <ColumnDefinition Width="2.2*"/>
+                <ColumnDefinition Width="3.6*"/>
+            </Grid.ColumnDefinitions>
+
+            <GroupBox Header="Память" Grid.Column="0" Margin="0,0,10,0">
+                <StackPanel Margin="10">
+                    <TextBlock x:Name="InfoText" TextWrapping="Wrap"/>
+                    <ProgressBar x:Name="UsageBar" Height="18" Margin="0,10,0,0" Minimum="0" Maximum="100"/>
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="Переименовать флешку" Grid.Column="1" Margin="0,0,10,0">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBox x:Name="LabelBox" Height="28" Grid.Row="0" Margin="0,0,0,10"/>
+                    <Border Grid.Row="1" BorderBrush="#33000000" BorderThickness="1" CornerRadius="6" Padding="10" Background="#06FFFFFF">
+                        <TextBlock TextWrapping="Wrap" Opacity="0.85"
+                                   Text="Введи новое имя и нажми «Переименовать». Для FAT/FAT32/exFAT может быть ограничение по длине."/>
+                    </Border>
+                    <Button Grid.Row="2" Content="Переименовать" Height="34" Margin="0,10,0,0" Click="Rename_Click"/>
+                </Grid>
+            </GroupBox>
+
+            <GroupBox Header="Копирование" Grid.Column="2">
+                <StackPanel Margin="10">
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="Копировать НА флешку" Width="200" Margin="0,0,10,0" Click="CopyToUsb_Click"/>
+                        <Button Content="Копировать С флешки" Width="200" Click="CopyFromUsb_Click"/>
+                    </StackPanel>
+
+                    <ProgressBar x:Name="CopyBar" Height="18" Margin="0,10,0,0" Minimum="0" Maximum="100"/>
+                    <TextBlock x:Name="CopyText" Margin="0,6,0,0"/>
+
+                    <Border Margin="0,10,0,0" BorderBrush="#33000000" BorderThickness="1" CornerRadius="6" Padding="10" Background="#06FFFFFF">
+                        <TextBlock TextWrapping="Wrap">
+                            Перетащи файлы/папки с рабочего стола прямо в окно — они скопируются на флешку.
+                        </TextBlock>
+                    </Border>
+                </StackPanel>
+            </GroupBox>
+        </Grid>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3.2*"/>
+                <ColumnDefinition Width="2.0*"/>
+            </Grid.ColumnDefinitions>
+
+            <GroupBox Header="Файлы на флешке" Grid.Column="0" Margin="0,0,10,0">
+                <DockPanel Margin="10" LastChildFill="True" ClipToBounds="True">
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
+                        <Button Content="Показать все" Width="130" Margin="0,0,10,0" Click="ListAll_Click"/>
+                        <TextBox x:Name="SearchBox" Width="280" Margin="0,0,10,0"/>
+                        <Button Content="Поиск" Width="110" Click="Search_Click"/>
+                    </StackPanel>
+
+                    <Border BorderBrush="#33000000" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
+                        <ListBox x:Name="FilesList"
+                                 SelectionMode="Extended"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                 PreviewMouseDoubleClick="FilesList_PreviewMouseDoubleClick"/>
+                    </Border>
+                </DockPanel>
+            </GroupBox>
+
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="2.2*"/>
+                    <RowDefinition Height="1.8*"/>
+                </Grid.RowDefinitions>
+
+                <GroupBox Header="Логи" Grid.Row="0" Margin="0,0,0,10">
+                    <TextBox x:Name="LogBox"
+                             Margin="10"
+                             IsReadOnly="True"
+                             VerticalScrollBarVisibility="Auto"
+                             HorizontalScrollBarVisibility="Auto"
+                             TextWrapping="NoWrap"/>
+                </GroupBox>
+
+                <GroupBox Header="Быстро стереть флешку" Grid.Row="1">
+                    <Grid Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Button Content="Стереть все данные"
+                                Height="34"
+                                Click="Wipe_Click"/>
+
+                        <TextBox x:Name="WipeInfoBox"
+                                 Grid.Row="1"
+                                 Margin="0,10,0,0"
+                                 IsReadOnly="True"
+                                 VerticalScrollBarVisibility="Auto"
+                                 TextWrapping="Wrap"/>
+                    </Grid>
+                </GroupBox>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>
